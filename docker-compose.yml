@@ -1,0 +1,21 @@
+services:
+  frontend:
+    build:
+      context: .
+      target: deps
+    command: npm run dev
+    working_dir: /app
+    env_file:
+      - .env
+      - path: .env.local # Clerk keys — see `npx clerk@latest env pull`
+        required: false
+    environment:
+      - NODE_ENV=development
+    ports:
+      - "3010:3010"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
