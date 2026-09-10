@@ -16,22 +16,28 @@ voor de volledige projectcontext.
 - **Playwright** voor end-to-end tests
 - **ESLint** + **Prettier** voor linting/formatting
 
-De publieke kaart is de homepage (`/`); profiel-features volgen in een
-volgende iteratie. Login (Clerk) en het rolgebaseerde admin-dashboard werken
-al — zie [Auth](#auth).
+De publieke kaart is de homepage (`/`). Login (Clerk), het rolgebaseerde
+admin-dashboard, en de volledige matchmaking-flow (aanvraag → shortlist van
+3 → publieke share-link) werken end-to-end. Zelf-service profielopbouw voor
+gewone gebruikers (een "mijn profiel"-formulier) is nog niet gebouwd aan de
+frontend-kant — de backend-endpoint (`PUT /api/v1/profiles/me`) bestaat al.
 
 ## Projectstructuur
 
 ```
 app/
-  page.tsx                     homepage = publieke kaart: hotspots, clustering, legenda, popups
-  sign-in/[[...sign-in]]/      Clerk-inlogpagina
-  (admin)/dashboard/           admin-dashboard-route, afgeschermd op rol (publicMetadata.role === "admin")
-proxy.ts                       Clerk-middleware (sessie-context; toegangscontrole zit in de routes zelf)
+  page.tsx                          homepage = publieke kaart: hotspots, clustering, legenda, popups
+  sign-in/[[...sign-in]]/           Clerk-inlogpagina
+  shortlist/[token]/                publieke shortlist-weergave (secure link, geen login)
+  (admin)/dashboard/                aanvragenlijst + nieuwe-aanvraag-formulier (rolgebaseerd)
+  (admin)/dashboard/requests/[id]/  aanvraag-detail: shortlist-builder of -weergave
+proxy.ts                            Clerk-middleware (sessie-context; toegangscontrole zit in de routes zelf)
 components/          gedeelde/herbruikbare UI-componenten
 components/map/      MapLibre-kaartcomponent, sidebar, filterbalk, header, legenda, popup
-lib/api/             fetch-wrapper richting de backend + toekomstige typed client
-lib/auth/            uitleg + snippets voor de Clerk-rolopzet (zie lib/auth/README.md)
+components/profile/  ProfileCard — herbruikt in shortlist-builder/-weergave (en later de kaart-popup)
+components/dashboard/ NewRequestForm, ShortlistBuilder, ShortlistView
+lib/api/             fetch-wrapper + endpoint-clients (hotspots, profiles, matchmaking)
+lib/auth/            uitleg + snippets voor de Clerk-rolopzet (zie lib/auth/README.md), require-admin.ts
 lib/map/             basemap-stijl, hotspot-kleuren, pmtiles-protocol-registratie
 types/               gedeelde TypeScript-types
 e2e/                 Playwright end-to-end tests

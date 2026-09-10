@@ -8,7 +8,23 @@ function getApiBaseUrl(): string {
       process.env.API_URL_INTERNAL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8010"
     );
   }
-  return process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8010";
+  const configured = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8010";
+  try {
+    const url = new URL(configured);
+    const isLocalhostConfig = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+    if (isLocalhostConfig && window.location.hostname !== url.hostname) {
+      // Opened from another device on the LAN (e.g. http://192.168.x.x:3010):
+      // "localhost" in the configured URL would resolve to that visiting
+      // device, not the server. Swap in whatever host the browser actually
+      // used, keeping the configured port. Real external domains (anything
+      // other than localhost/127.0.0.1) are left untouched.
+      url.hostname = window.location.hostname;
+      return url.origin;
+    }
+    return configured;
+  } catch {
+    return configured;
+  }
 }
 
 type RequestOptions = Omit<RequestInit, "body"> & {
