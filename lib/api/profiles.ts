@@ -9,6 +9,16 @@ export interface ProfileFilters {
   verified?: boolean;
 }
 
+export interface ProfileUpsertPayload {
+  name: string;
+  avatar_url?: string | null;
+  school?: string | null;
+  skills?: string | null;
+  offering?: string | null;
+  availability?: string | null;
+  hotspot_id?: number | null;
+}
+
 export function getProfiles(accessToken: string, filters: ProfileFilters = {}): Promise<Profile[]> {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(filters)) {
@@ -16,4 +26,20 @@ export function getProfiles(accessToken: string, filters: ProfileFilters = {}): 
   }
   const query = params.toString();
   return apiFetch<Profile[]>(`/api/v1/profiles/${query ? `?${query}` : ""}`, { accessToken });
+}
+
+/** Public profile detail — no auth required. */
+export function getProfile(id: number): Promise<Profile> {
+  return apiFetch<Profile>(`/api/v1/profiles/${id}`);
+}
+
+export function getMyProfile(accessToken: string): Promise<Profile> {
+  return apiFetch<Profile>("/api/v1/profiles/me", { accessToken });
+}
+
+export function upsertMyProfile(
+  accessToken: string,
+  payload: ProfileUpsertPayload,
+): Promise<Profile> {
+  return apiFetch<Profile>("/api/v1/profiles/me", { method: "PUT", accessToken, body: payload });
 }

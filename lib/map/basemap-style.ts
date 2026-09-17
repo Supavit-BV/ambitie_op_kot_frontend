@@ -1,4 +1,4 @@
-import { LIGHT, layers as basemapLayers } from "@protomaps/basemaps";
+import { GRAYSCALE, layers as basemapLayers } from "@protomaps/basemaps";
 import type { StyleSpecification } from "maplibre-gl";
 
 const ATTRIBUTION =
@@ -31,6 +31,6 @@ export function buildBasemapStyle(tilesUrl: string): StyleSpecification {
         attribution: ATTRIBUTION,
       },
     },
-    layers: basemapLayers("protomaps", LIGHT, { lang: "nl" }),
+    layers: basemapLayers("protomaps", GRAYSCALE, { lang: "nl" }),
   };
 }

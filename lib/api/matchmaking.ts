@@ -14,7 +14,12 @@ export function getMatchmakingRequest(
 
 export function createMatchmakingRequest(
   accessToken: string,
-  payload: { requester_name: string; requester_email: string; requester_context?: string },
+  payload: {
+    requester_name: string;
+    requester_email: string;
+    requester_context?: string;
+    hotspot_id: number;
+  },
 ): Promise<MatchmakingRequest> {
   return apiFetch<MatchmakingRequest>("/api/v1/matchmaking/", {
     method: "POST",

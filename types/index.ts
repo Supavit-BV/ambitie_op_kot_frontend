@@ -14,6 +14,11 @@ export interface Hotspot {
   benefits: string | null;
 }
 
+export interface HotspotTalentShortlist {
+  hotspot: Hotspot;
+  profiles: Profile[];
+}
+
 export interface Badge {
   id: number;
   label: string;
@@ -42,6 +47,7 @@ export interface MatchmakingRequest {
   requester_name: string;
   requester_email: string;
   requester_context: string | null;
+  hotspot_id: number | null;
   filters: Record<string, unknown>;
   status: MatchmakingStatus;
   created_at: string;
@@ -62,5 +68,32 @@ export interface Shortlist {
 }
 
 export interface MatchmakingRequestDetail extends MatchmakingRequest {
+  hotspot: Hotspot | null;
   shortlist: Shortlist | null;
+}
+
+export type EventCategory =
+  "networking" | "workshop" | "info_session" | "pitch" | "social" | "conference";
+
+export interface Event {
+  id: number;
+  title: string;
+  description: string | null;
+  category: EventCategory;
+  location: string | null;
+  url: string | null;
+  starts_at: string;
+  ends_at: string | null;
+  hotspot: Hotspot | null;
+}
+
+export type RsvpStatus = "interested" | "going";
+
+export interface EventAttendee {
+  status: RsvpStatus;
+  profile: Profile;
+}
+
+export interface EventDetail extends Event {
+  attendees: EventAttendee[];
 }

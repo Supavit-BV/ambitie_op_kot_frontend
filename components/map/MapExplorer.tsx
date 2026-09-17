@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 
-import type { Hotspot, HotspotType } from "@/types";
+import type { Hotspot, HotspotTalentShortlist, HotspotType } from "@/types";
 import { HOTSPOT_TYPES } from "@/lib/map/hotspot-style";
 import SiteHeader from "@/components/map/SiteHeader";
 import TypeFilterBar from "@/components/map/TypeFilterBar";
@@ -27,9 +27,11 @@ function matchesSearch(hotspot: Hotspot, query: string): boolean {
 
 export default function MapExplorer({
   hotspots,
+  talentShortlists,
   tilesUrl,
 }: {
   hotspots: Hotspot[];
+  talentShortlists: HotspotTalentShortlist[];
   tilesUrl: string;
 }) {
   const [search, setSearch] = useState("");
@@ -55,6 +57,11 @@ export default function MapExplorer({
     [hotspots, selectedTypes, query],
   );
 
+  const filteredShortlists = useMemo(
+    () => talentShortlists.filter((entry) => matchesSearch(entry.hotspot, query)),
+    [talentShortlists, query],
+  );
+
   function toggleType(type: HotspotType) {
     setSelectedTypes((prev) => {
       const next = new Set(prev);
@@ -71,7 +78,7 @@ export default function MapExplorer({
     <main className="flex min-h-0 flex-1 flex-col">
       <SiteHeader search={search} onSearchChange={setSearch} />
       <div className="flex min-h-0 flex-1">
-        <MapSidebar hotspots={filtered} totalCount={hotspots.length} />
+        <MapSidebar shortlists={filteredShortlists} totalCount={talentShortlists.length} />
         <div className="relative min-h-0 flex-1">
           <TypeFilterBar selected={selectedTypes} onToggle={toggleType} counts={countsByType} />
           <HotspotMap hotspots={filtered} tilesUrl={tilesUrl} />

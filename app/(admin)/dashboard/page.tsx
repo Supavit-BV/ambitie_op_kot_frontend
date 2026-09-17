@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { getMatchmakingRequests } from "@/lib/api/matchmaking";
+import { getHotspots } from "@/lib/api/hotspots";
 import NewRequestForm from "@/components/dashboard/NewRequestForm";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +28,10 @@ export default async function AdminDashboardPage() {
     );
   }
 
-  const requests = await getMatchmakingRequests(accessToken);
+  const [requests, hotspots] = await Promise.all([
+    getMatchmakingRequests(accessToken),
+    getHotspots(),
+  ]);
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 overflow-y-auto px-6 py-10">
@@ -38,7 +42,7 @@ export default async function AdminDashboardPage() {
 
       <section className="mt-8">
         <h2 className="mb-3 text-lg font-medium text-foreground">Nieuwe aanvraag</h2>
-        <NewRequestForm />
+        <NewRequestForm hotspots={hotspots} />
       </section>
 
       <section className="mt-10">

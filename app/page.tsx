@@ -1,4 +1,4 @@
-import { getHotspots } from "@/lib/api/hotspots";
+import { getHotspots, getTalentShortlists } from "@/lib/api/hotspots";
 import MapExplorer from "@/components/map/MapExplorer";
 
 // Hotspot data changes continuously (new profiles/badges) and the backend may
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 const TILES_URL = process.env.NEXT_PUBLIC_MAP_TILES_URL ?? "/tiles/ghent.pmtiles";
 
 export default async function Home() {
-  const hotspots = await getHotspots();
+  const [hotspots, talentShortlists] = await Promise.all([getHotspots(), getTalentShortlists()]);
 
-  return <MapExplorer hotspots={hotspots} tilesUrl={TILES_URL} />;
+  return <MapExplorer hotspots={hotspots} talentShortlists={talentShortlists} tilesUrl={TILES_URL} />;
 }
