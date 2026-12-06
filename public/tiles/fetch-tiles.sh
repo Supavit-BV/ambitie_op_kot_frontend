@@ -35,4 +35,8 @@ if [ -z "$SOURCE" ]; then
 fi
 
 echo "Extracting bbox ${BBOX} from ${SOURCE} into ${OUTPUT}..."
-pmtiles extract "${SOURCE}" "${OUTPUT}" --bbox="${BBOX}"
+TEMPORARY_DIRECTORY="$(mktemp -d "$(dirname "$OUTPUT")/.tiles.XXXXXXXX")"
+trap 'rm -rf "$TEMPORARY_DIRECTORY"' EXIT
+pmtiles extract "${SOURCE}" "${TEMPORARY_DIRECTORY}/archive.pmtiles" --bbox="${BBOX}"
+pmtiles verify "${TEMPORARY_DIRECTORY}/archive.pmtiles"
+mv "${TEMPORARY_DIRECTORY}/archive.pmtiles" "${OUTPUT}"
