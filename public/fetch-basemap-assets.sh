@@ -7,19 +7,17 @@ set -euo pipefail
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
 
-if [ -d "$DIR/fonts/Noto Sans Regular" ] && [ -f "$DIR/sprites/light.png" ]; then
-  echo "Already present in $DIR/fonts and $DIR/sprites — nothing to do."
-  exit 0
-fi
-
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-echo "Downloading protomaps/basemaps-assets..."
-curl -sL "https://codeload.github.com/protomaps/basemaps-assets/tar.gz/refs/heads/main" -o "$TMP/assets.tar.gz"
+REVISION="028c18f713baecad011301ff7a69acc39bcc2ae7"
+SHA256="57e40e8c512bd8042d0a3a251f19d0d1c8523ad963c666c3c6643bada4dc92d0"
+echo "Downloading protomaps/basemaps-assets at $REVISION..."
+curl -fsSL "https://codeload.github.com/protomaps/basemaps-assets/tar.gz/$REVISION" -o "$TMP/assets.tar.gz"
+node -e 'const fs = require("node:fs"); const crypto = require("node:crypto"); const actual = crypto.createHash("sha256").update(fs.readFileSync(process.argv[1])).digest("hex"); if (actual !== process.argv[2]) { console.error("Basemap asset checksum mismatch"); process.exit(1); }' "$TMP/assets.tar.gz" "$SHA256"
 tar xzf "$TMP/assets.tar.gz" -C "$TMP"
 
-SRC="$TMP/basemaps-assets-main"
+SRC="$TMP/basemaps-assets-$REVISION"
 
 mkdir -p "$DIR/fonts" "$DIR/sprites"
 for font in "Noto Sans Regular" "Noto Sans Medium" "Noto Sans Italic"; do
